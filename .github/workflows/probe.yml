@@ -1,0 +1,18 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: disk
+        run: df -h / /tmp; nproc; free -h
+      - name: drive-probe
+        run: |
+          python3 - <<'PY'
+          import requests
+          URL="https://drive.usercontent.google.com/download?id=1YyPHy3ow1Ow12AyASE2cayKwTvcFuBKR&export=download&confirm=t"
+          base=384747416
+          for size in (65536, 1048576, 8388608, 67108864):
+              r=requests.get(URL,headers={"Range":f"bytes={base}-{base+size-1}"},timeout=120)
+              print(size, r.status_code, len(r.content), r.headers.get("Content-Range"), r.content[:8], flush=True)
+          PY
